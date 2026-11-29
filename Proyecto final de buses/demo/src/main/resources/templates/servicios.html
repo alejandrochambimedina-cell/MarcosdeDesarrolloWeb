@@ -4,6 +4,7 @@
 <head th:replace="~{fragments/layout :: head('Servicios | RutaPerú', 'servicios.css')}"></head>
 
 <!-- data-autenticado le dice a servicios.js si hay sesión iniciada -->
+
 <body th:attr="data-autenticado=${usuarioActual != null}">
 
     <header th:replace="~{fragments/layout :: header('servicios')}"></header>
@@ -373,7 +374,8 @@
             <div class="informacion-contenido">
                 <div class="informacion-titulo">
                     <span class="icono-info"><i class="fa-solid fa-circle-info"></i></span>
-                    <div><h2>Información importante antes de tu viaje</h2>
+                    <div>
+                        <h2>Información importante antes de tu viaje</h2>
                         <p>Revisa estas recomendaciones antes de reservar tu boleto.</p>
                     </div>
                 </div>
@@ -399,81 +401,99 @@
 
                 <!-- ACORDEONES -->
 
-                <div class="acordeon">
+
+                <!-- ACORDEÓN BOOTSTRAP -->
+                <div class="accordion acordeon" id="acordeonServicios">
 
                     <!-- EQUIPAJE -->
-
-                    <div class="acordeon-item">
-                        <button class="acordeon-boton" type="button">
-                            <span><i class="fa-solid fa-suitcase"></i>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingEquipaje">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseEquipaje" aria-expanded="true"
+                                aria-controls="collapseEquipaje">
+                                <i class="fa-solid fa-suitcase me-2"></i>
                                 Equipaje permitido
-                            </span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </button>
-
-                        <div class="acordeon-contenido">
-                            <p>Cada pasajero puede llevar hasta
-                                <strong>15 kg de equipaje en bodega</strong>
-                                y hasta <strong>8 kg de equipaje de mano</strong>.</p>
+                            </button>
+                        </h2>
+                        <div id="collapseEquipaje" class="accordion-collapse collapse show"
+                            aria-labelledby="headingEquipaje" data-bs-parent="#acordeonServicios">
+                            <div class="accordion-body">
+                                <p>Cada pasajero puede llevar hasta
+                                    <strong>15 kg de equipaje en bodega</strong>
+                                    y hasta <strong>8 kg de equipaje de mano</strong>.
+                                </p>
+                            </div>
                         </div>
                     </div>
 
                     <!-- CAMBIOS -->
-
-                    <div class="acordeon-item">
-                        <button class="acordeon-boton" type="button">
-                            <span><i class="fa-solid fa-calendar-days"></i>Cambios y cancelaciones</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </button>
-                        <div class="acordeon-contenido">
-                            <p>Las solicitudes de cambio o cancelación pueden
-                                realizarse hasta <strong>24 horas antes del viaje</strong>.
-                                Las condiciones aplicables dependerán del boleto adquirido.</p>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingCambios">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseCambios" aria-expanded="false" aria-controls="collapseCambios">
+                                <i class="fa-solid fa-calendar-days me-2"></i>
+                                Cambios y cancelaciones
+                            </button>
+                        </h2>
+                        <div id="collapseCambios" class="accordion-collapse collapse" aria-labelledby="headingCambios"
+                            data-bs-parent="#acordeonServicios">
+                            <div class="accordion-body">
+                                <p>Las solicitudes de cambio o cancelación pueden
+                                    realizarse hasta <strong>24 horas antes del viaje</strong>.
+                                    Las condiciones aplicables dependerán del boleto adquirido.</p>
+                            </div>
                         </div>
                     </div>
 
                     <!-- EMBARQUE -->
-
-                    <div class="acordeon-item">
-                        <button class="acordeon-boton" type="button">
-                            <span><i class="fa-solid fa-bus"></i>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingEmbarque">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseEmbarque" aria-expanded="false"
+                                aria-controls="collapseEmbarque">
+                                <i class="fa-solid fa-bus me-2"></i>
                                 Normas de embarque
-                            </span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </button>
-                        <div class="acordeon-contenido">
-                            <p>Se recomienda presentarse
-                                <strong>30 minutos antes de la salida</strong>.
-                                Es obligatorio presentar el DNI o documento de identidad
-                                correspondiente.</p>
+                            </button>
+                        </h2>
+                        <div id="collapseEmbarque" class="accordion-collapse collapse" aria-labelledby="headingEmbarque"
+                            data-bs-parent="#acordeonServicios">
+                            <div class="accordion-body">
+                                <p>Se recomienda presentarse
+                                    <strong>30 minutos antes de la salida</strong>.
+                                    Es obligatorio presentar el DNI o documento de identidad
+                                    correspondiente.
+                                </p>
+                            </div>
                         </div>
                     </div>
 
                     <!-- NIÑOS Y PASAJEROS -->
-
-                    <div class="acordeon-item">
-                        <button class="acordeon-boton" type="button">
-                            <span><i class="fa-solid fa-children"></i>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingNinos">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseNinos" aria-expanded="false" aria-controls="collapseNinos">
+                                <i class="fa-solid fa-children me-2"></i>
                                 Niños y políticas especiales
-                            </span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </button>
-
-                        <div class="acordeon-contenido">
-                            <p>Los niños a partir de <strong>5 años</strong> requieren
-                                boleto. Los pasajeros que necesiten asistencia especial
-                                pueden solicitar apoyo antes de su viaje.</p>
+                            </button>
+                        </h2>
+                        <div id="collapseNinos" class="accordion-collapse collapse" aria-labelledby="headingNinos"
+                            data-bs-parent="#acordeonServicios">
+                            <div class="accordion-body">
+                                <p>Los niños a partir de <strong>5 años</strong> requieren
+                                    boleto. Los pasajeros que necesiten asistencia especial
+                                    pueden solicitar apoyo antes de su viaje.</p>
+                            </div>
                         </div>
                     </div>
+
                 </div>
+
             </div>
         </section>
     </main>
 
     <th:block th:replace="~{fragments/layout :: footer}"></th:block>
 
-    <!-- BOOTSTRAP JS (necesario para los modales) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/JS/servicios.js}"></script>
 </body>
 

@@ -2,20 +2,65 @@
    Paso final del flujo: Servicios -> Buses -> Reserva -> BOLETO.
    Esta página tiene 3 estados:
      1. Sin reserva en curso   -> invita a empezar por Servicios.
-     2. Reserva sin boleto     -> pide los datos del pasajero (último paso).
-     3. Boleto emitido         -> muestra resumen, precio y el boleto. */
+     2. Reserva sin boleto     -> pide los datos del pasajero.
+     3. Boleto emitido         -> muestra el resumen y el boleto. */
 
-/* ========== LEER LO GUARDADO EN LOS PASOS ANTERIORES ================ */
+/* ========== LEER LO GUARDADO ================ */
 
 function leer(clave) {
     return JSON.parse(localStorage.getItem(clave) || "null");
 }
 
-const servicio = leer("servicioSeleccionado");     // { nombre, precio, clase }
-const viaje = leer("reservaBus");                  // { ruta, bus, salida, llegada, fecha, ... }
-const asientos = leer("asientosSeleccionados");    // ["05", "06"]
-const equipaje = leer("equipajeSeleccionado");     // { maletas, precio }
-const boletoEmitido = leer("boletoEmitido");       // boleto ya generado (si existe)
+const servicio = leer("servicioSeleccionado");
+const viaje = leer("reservaBus");
+const asientos = leer("asientosSeleccionados");
+const equipaje = leer("equipajeSeleccionado");
+const boletoEmitido = leer("boletoEmitido");
+
+let tokenJwt = null;
+
+
+async function obtenerTokenJwt() {
+    if (tokenJwt) return tokenJwt;
+
+    const csrfToken = document.querySelector(
+        'meta[name="_csrf"]'
+    )?.content;
+
+    const csrfHeader = document.querySelector(
+        'meta[name="_csrf_header"]'
+    )?.content;
+
+    if (!csrfToken || !csrfHeader) {
+        throw new Error("No se encontró el token CSRF de la sesión.");
+    }
+
+    const respuesta = await fetch("/sesion/token", {
+        method: "POST",
+        headers: {
+            [csrfHeader]: csrfToken
+        },
+        credentials: "same-origin"
+    });
+
+    if (respuesta.status === 401) {
+        window.location.href = "/login";
+        throw new Error("Tu sesión ha expirado. Inicia sesión nuevamente.");
+    }
+
+    if (!respuesta.ok) {
+        throw new Error("No se pudo obtener la autorización. HTTP " + respuesta.status);
+    }
+
+    const datos = await respuesta.json();
+    tokenJwt = datos.token;
+
+    if (!tokenJwt) {
+        throw new Error("El servidor no devolvió un token válido.");
+    }
+
+    return tokenJwt;
+}
 
 /* ========== CONTROL DE ESTADOS ================ */
 
@@ -29,7 +74,8 @@ function mostrarFase(fase) {
     if (faseBoleto) faseBoleto.hidden = fase !== faseBoleto;
 }
 
-const hayReserva = servicio && viaje && asientos && asientos.length > 0 && equipaje;
+const hayReserva = servicio && viaje && asientos &&
+    asientos.length > 0 && equipaje;
 
 /* ========== TEXTOS Y CÁLCULOS AUXILIARES ================ */
 
@@ -38,14 +84,15 @@ function texto(id, valor) {
 }
 
 function descripcionEquipaje(maletas) {
-    if (maletas === 0) {
-        return "Solo equipaje de mano";
-    }
-    return "Equipaje de mano + " + maletas + (maletas === 1 ? " maleta" : " maletas");
+    if (maletas === 0) return "Solo equipaje de mano";
+
+    return "Equipaje de mano + " + maletas +
+        (maletas === 1 ? " maleta" : " maletas");
 }
 
 function calcularTotales() {
     const precioAsientos = servicio.precio * asientos.length;
+
     return {
         precioAsientos: precioAsientos,
         precioEquipaje: equipaje.precio,
@@ -53,26 +100,14 @@ function calcularTotales() {
     };
 }
 
-function generarCodigoReserva(bus, fecha) {
-    const iniciales = bus
-        .split(" ")
-        .map(palabra => palabra.charAt(0).toUpperCase())
-        .join("");
-
-    const partes = fecha.split("/");
-    const sufijo = String(Math.floor(Math.random() * 90) + 10);
-
-    return iniciales + partes[0] + partes[1] + partes[2].slice(-2) + sufijo;
-}
-
-/* ========== ESTADO 3: PINTAR EL BOLETO EMITIDO ================ */
+/* ========== PINTAR EL BOLETO ================ */
 
 function pintarBoleto(boleto) {
+    const nombreCompleto =
+        boleto.pasajero.nombres + " " + boleto.pasajero.apellidos;
 
-    const nombreCompleto = boleto.pasajero.nombres + " " + boleto.pasajero.apellidos;
     const listaAsientos = boleto.asientos.join(", ");
 
-    // Resumen de reserva
     texto("resumenRuta", boleto.ruta);
     texto("resumenFecha", boleto.fecha);
     texto("resumenBus", boleto.bus);
@@ -83,17 +118,18 @@ function pintarBoleto(boleto) {
     texto("resumenAsiento", listaAsientos);
     texto("resumenEquipaje", descripcionEquipaje(boleto.maletas));
 
-    // Precio
     texto(
         "etiquetaPasaje",
-        "Pasaje (" + boleto.asientos.length + (boleto.asientos.length === 1 ? " asiento" : " asientos") +
+        "Pasaje (" + boleto.asientos.length +
+        (boleto.asientos.length === 1 ? " asiento" : " asientos") +
         " × S/. " + boleto.precioAsiento + ")"
     );
-    texto("precioPasaje", "S/. " + (boleto.precioAsiento * boleto.asientos.length));
+
+    texto("precioPasaje",
+        "S/. " + (boleto.precioAsiento * boleto.asientos.length));
     texto("precioEquipaje", "S/. " + boleto.precioEquipaje);
     texto("precioTotal", "S/. " + boleto.total);
 
-    // Ticket
     texto("ticketBus", boleto.bus.toUpperCase());
     texto("ticketRuta", boleto.ruta);
     texto("ticketFecha", boleto.fecha);
@@ -106,17 +142,22 @@ function pintarBoleto(boleto) {
     texto("ticketCodigo", boleto.codigo);
 }
 
-
 /* ===== RECUPERAR RESERVAS GUARDADAS EN H2 ===== */
 
 async function cargarReservasGuardadas() {
     try {
+        const token = await obtenerTokenJwt();
+
         const respuesta = await fetch("/api/reservas", {
             method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            },
             credentials: "same-origin"
         });
 
         if (respuesta.status === 401) {
+            tokenJwt = null;
             window.location.href = "/login";
             return;
         }
@@ -158,34 +199,30 @@ async function cargarReservasGuardadas() {
             }
         };
 
-        // Los datos vienen de la base de datos.
         pintarBoleto(boleto);
         mostrarFase(faseBoleto);
 
     } catch (error) {
         console.error("Error al recuperar reservas:", error);
-        alert("No se pudieron cargar tus reservas. Inténtalo nuevamente.");
+        alert("No se pudieron cargar tus reservas: " + error.message);
     }
 }
 
-
-/* ========== ESTADO 2: FORMULARIO DE DATOS DEL PASAJERO ================ */
+/* ========== FORMULARIO DEL PASAJERO ================ */
 
 function prepararFormulario() {
-
     const totales = calcularTotales();
 
-    // Resumen corto de lo reservado
     texto("datosRuta", viaje.ruta);
     texto("datosFecha", viaje.fecha);
-    texto("datosBus", viaje.bus + " (" + viaje.salida + " - " + viaje.llegada + ")");
+    texto("datosBus", viaje.bus + " (" +
+        viaje.salida + " - " + viaje.llegada + ")");
     texto("datosServicio", servicio.nombre);
     texto("datosAsientos", asientos.join(", "));
     texto("datosTotal", "S/. " + totales.total);
 
     const formPasajero = document.getElementById("formPasajero");
 
-    // Solo números en DNI (8) y teléfono (9).
     document.getElementById("dni").addEventListener("input", function () {
         this.value = this.value.replace(/\D/g, "").slice(0, 8);
     });
@@ -194,22 +231,24 @@ function prepararFormulario() {
         this.value = this.value.replace(/\D/g, "").slice(0, 9);
     });
 
-    // Si el usuario ya había llenado sus datos en una reserva anterior, se recuperan.
     const guardados = leer("datosPasajero");
 
     if (guardados) {
-        document.getElementById("nombres").value = guardados.nombres || document.getElementById("nombres").value;
-        document.getElementById("apellidos").value = guardados.apellidos || document.getElementById("apellidos").value;
+        document.getElementById("nombres").value =
+            guardados.nombres || document.getElementById("nombres").value;
+        document.getElementById("apellidos").value =
+            guardados.apellidos || document.getElementById("apellidos").value;
         document.getElementById("dni").value = guardados.dni || "";
-        document.getElementById("fechaNacimiento").value = guardados.fechaNacimiento || "";
+        document.getElementById("fechaNacimiento").value =
+            guardados.fechaNacimiento || "";
         document.getElementById("sexo").value = guardados.sexo || "";
         document.getElementById("telefono").value = guardados.telefono || "";
-        document.getElementById("correo").value = guardados.correo || document.getElementById("correo").value;
-        document.getElementById("emergencia").value = guardados.contactoEmergencia || "";
+        document.getElementById("correo").value =
+            guardados.correo || document.getElementById("correo").value;
+        document.getElementById("emergencia").value =
+            guardados.contactoEmergencia || "";
     }
 
-    // Al confirmar: se validan los datos, se genera el boleto y se muestra.
-    // Al confirmar: guardar primero en el servidor y después mostrar el boleto.
     formPasajero.addEventListener("submit", async function (evento) {
         evento.preventDefault();
 
@@ -222,11 +261,13 @@ function prepararFormulario() {
             nombres: document.getElementById("nombres").value.trim(),
             apellidos: document.getElementById("apellidos").value.trim(),
             dni: document.getElementById("dni").value.trim(),
-            fechaNacimiento: document.getElementById("fechaNacimiento").value,
+            fechaNacimiento:
+                document.getElementById("fechaNacimiento").value,
             sexo: document.getElementById("sexo").value,
             telefono: document.getElementById("telefono").value.trim(),
             correo: document.getElementById("correo").value.trim(),
-            contactoEmergencia: document.getElementById("emergencia").value.trim()
+            contactoEmergencia:
+                document.getElementById("emergencia").value.trim()
         };
 
         const botonConfirmar = formPasajero.querySelector(
@@ -236,19 +277,18 @@ function prepararFormulario() {
         if (botonConfirmar) botonConfirmar.disabled = true;
 
         try {
-            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+            const token = await obtenerTokenJwt();
 
             const respuesta = await fetch("/api/reservas", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    [csrfHeader]: csrfToken
+                    "Authorization": "Bearer " + token
                 },
                 credentials: "same-origin",
                 body: JSON.stringify({
                     ruta: viaje.ruta,
-                    fecha: viaje.fecha,
+                    fecha: viaje.fechaISO,
                     bus: viaje.bus,
                     salida: viaje.salida,
                     llegada: viaje.llegada,
@@ -262,7 +302,14 @@ function prepararFormulario() {
 
             if (!respuesta.ok) {
                 const mensaje = await respuesta.text();
-                throw new Error(mensaje || "No se pudo guardar la reserva.");
+
+                if (respuesta.status === 401) {
+                    tokenJwt = null;
+                }
+
+                throw new Error(
+                    mensaje || "No se pudo guardar la reserva."
+                );
             }
 
             const resultado = await respuesta.json();
@@ -271,7 +318,7 @@ function prepararFormulario() {
                 codigo: resultado.codigo,
                 id: resultado.id,
                 ruta: viaje.ruta,
-                fecha: viaje.fecha,
+                fecha: viaje.fechaISO,
                 bus: viaje.bus,
                 salida: viaje.salida,
                 llegada: viaje.llegada,
@@ -305,17 +352,14 @@ function inicializarBoleto() {
     const boletoGuardado = leer("boletoEmitido");
 
     if (boletoGuardado) {
-        // Mostrar el boleto emitido.
         pintarBoleto(boletoGuardado);
         mostrarFase(faseBoleto);
 
     } else if (hayReserva) {
-        // Mostrar el formulario para una nueva reserva.
         mostrarFase(faseDatos);
         prepararFormulario();
 
     } else {
-        // Recuperar las reservas guardadas en la base de datos.
         cargarReservasGuardadas();
     }
 }
@@ -329,8 +373,6 @@ document.getElementById("botonImprimir")
         window.print();
     });
 
-// "Nueva reserva": se borra lo de la reserva anterior (los datos del pasajero
-// se conservan para no volver a escribirlos) y se empieza de nuevo en Servicios.
 document.getElementById("botonNuevaReserva")
     .addEventListener("click", function () {
         [

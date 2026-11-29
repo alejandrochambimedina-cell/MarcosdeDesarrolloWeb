@@ -79,6 +79,65 @@
     </div>
   </section>
 
+  <!-- CARRUSEL BOOTSTRAP: FLOTA RUTAPERÚ -->
+  <section class="destinos-carousel-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Conoce nuestra flota</h2>
+        <p>Viaja por el Perú con comodidad y seguridad.</p>
+      </div>
+
+      <div id="carruselFlota" class="carousel slide" data-bs-ride="carousel">
+
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#carruselFlota" data-bs-slide-to="0" class="active" aria-current="true"
+            aria-label="Bus Andino"></button>
+          <button type="button" data-bs-target="#carruselFlota" data-bs-slide-to="1" aria-label="Perú Express"></button>
+          <button type="button" data-bs-target="#carruselFlota" data-bs-slide-to="2" aria-label="Ruta Sur"></button>
+        </div>
+
+        <div class="carousel-inner">
+
+          <div class="carousel-item active">
+            <img th:src="@{/imagenes/bus-andino.png}" class="d-block mx-auto" alt="Bus Andino">
+            <div class="carousel-caption">
+              <h5>Bus Andino</h5>
+              <p>Comodidad para recorrer el Perú.</p>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <img th:src="@{/imagenes/peru-express.png}" class="d-block mx-auto" alt="Bus Perú Express">
+            <div class="carousel-caption">
+              <h5>Perú Express</h5>
+              <p>Conectamos tus destinos favoritos.</p>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <img th:src="@{/imagenes/ruta-sur.png}" class="d-block mx-auto" alt="Bus Ruta Sur">
+            <div class="carousel-caption">
+              <h5>Ruta Sur</h5>
+              <p>Descubre nuevos destinos con nosotros.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#carruselFlota" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Anterior</span>
+        </button>
+
+        <button class="carousel-control-next" type="button" data-bs-target="#carruselFlota" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Siguiente</span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
   <!-- Beneficios -->
   <section class="features-section">
     <div class="section-title">

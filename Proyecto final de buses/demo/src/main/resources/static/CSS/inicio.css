@@ -407,3 +407,101 @@
   font-size: 0.9rem;
   font-weight: 600;
 }
+
+
+/* ============ CARRUSEL BOOTSTRAP - FLOTA ============ */
+
+.destinos-carousel-section {
+  padding: 4rem 8%;
+  background: var(--bg-light);
+}
+
+.destinos-carousel-section .container {
+  max-width: 1100px;
+}
+
+#carruselFlota {
+  max-width: 850px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+#carruselFlota .carousel-item {
+  height: 320px;
+  padding: 1.5rem 4rem 4rem;
+  text-align: center;
+}
+
+#carruselFlota .carousel-item img {
+  width: 100%;
+  max-width: 420px;
+  height: 190px;
+  object-fit: contain;
+}
+
+#carruselFlota .carousel-caption {
+  position: static;
+  padding: 0.5rem 0 0;
+  color: var(--nav-bg);
+}
+
+#carruselFlota .carousel-caption h5 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+
+#carruselFlota .carousel-caption p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+#carruselFlota .carousel-control-prev,
+#carruselFlota .carousel-control-next {
+  width: 10%;
+}
+
+#carruselFlota .carousel-control-prev-icon,
+#carruselFlota .carousel-control-next-icon {
+  background-color: var(--nav-bg);
+  border-radius: 50%;
+  padding: 1rem;
+  background-size: 55%;
+}
+
+#carruselFlota .carousel-indicators {
+  margin-bottom: 0.7rem;
+}
+
+#carruselFlota .carousel-indicators button {
+  background-color: var(--primary-blue);
+}
+
+/* RESPONSIVE DEL CARRUSEL */
+
+@media (max-width: 768px) {
+  .destinos-carousel-section {
+    padding: 3rem 5%;
+  }
+
+  #carruselFlota .carousel-item {
+    height: 290px;
+    padding: 1rem 2.5rem 3.5rem;
+  }
+
+  #carruselFlota .carousel-item img {
+    height: 165px;
+  }
+
+  #carruselFlota .carousel-caption h5 {
+    font-size: 1rem;
+  }
+
+  #carruselFlota .carousel-caption p {
+    font-size: 0.8rem;
+  }
+}

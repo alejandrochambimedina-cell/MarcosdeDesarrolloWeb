@@ -547,7 +547,7 @@
     color: #d9a520;
 }
 
-/* ============ ACORDEÓN ============== */
+ /* ============ ACORDEÓN BOOTSTRAP ============== */
 
 .acordeon {
     display: flex;
@@ -555,118 +555,61 @@
     gap: 0.7rem;
 }
 
-.acordeon-item {
+.acordeon .accordion-item {
     overflow: hidden;
     background-color: #ffffff;
     border: 1px solid #d9dde3;
     border-radius: 8px;
 }
 
-/* ============ BOTÓN DEL ACORDEÓN =============== */
-
-.acordeon-boton {
-    width: 100%;
+.acordeon .accordion-button {
     padding: 1.1rem 1.3rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border: none;
     background-color: #ffffff;
     color: #172a46;
     font-family: inherit;
     font-size: 1rem;
     font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+    box-shadow: none;
 }
 
-.acordeon-boton span {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
+.acordeon .accordion-button:not(.collapsed) {
+    background-color: #f5f7fa;
+    color: #0A1F44;
 }
 
-.acordeon-boton span i {
+.acordeon .accordion-button:focus {
+    border-color: #d9a520;
+    box-shadow: 0 0 0 0.2rem rgba(217, 165, 32, 0.2);
+}
+
+.acordeon .accordion-button i {
     width: 22px;
+    margin-right: 0.8rem;
     color: #d9a520;
     text-align: center;
 }
 
-.acordeon-boton > i {
-    color: #596579;
-    transition: transform 0.3s ease;
-}
-
-.acordeon-boton:hover {
-    background-color: #f5f7fa;
-}
-
-/* =========== CONTENIDO ================= */
-
-.acordeon-contenido {
-    max-height: 0;
-    overflow: hidden;
-    padding: 0 1.3rem;
+.acordeon .accordion-body {
+    padding: 0 1.3rem 1.2rem;
     background-color: #ffffff;
-    transition: max-height 0.3s ease,
-                padding 0.3s ease;
 }
 
-.acordeon-contenido p {
+.acordeon .accordion-body p {
     margin: 0;
     color: #596579;
     font-size: 0.9rem;
     line-height: 1.6;
 }
 
-/* ======== ACORDEÓN ACTIVO ============= */
-
-.acordeon-item.activo .acordeon-contenido {
-    max-height: 150px;
-    padding: 0 1.3rem 1.2rem;
-}
-
-.acordeon-item.activo .acordeon-boton > i {
-    transform: rotate(180deg);
-}
-
-.acordeon-item.activo .acordeon-boton {
-    color: #0A1F44;
-}
-
 /* ============= RESPONSIVE ================ */
 
 @media (max-width: 768px) {
-
-    .informacion-viaje {
-        padding: 2rem 0;
-    }
-
-    .informacion-titulo {
-        align-items: flex-start;
-    }
-
-    .informacion-titulo h2 {
-        font-size: 1.4rem;
-    }
-
-    .informacion-titulo p {
-        font-size: 0.85rem;
-    }
-
-    .beneficios-viaje {
-        grid-template-columns: 1fr;
-    }
-
-    .acordeon-boton {
+    .acordeon .accordion-button {
         padding: 1rem;
         font-size: 0.9rem;
     }
 
-    .acordeon-contenido {
-        padding-left: 1rem;
-        padding-right: 1rem;
+    .acordeon .accordion-body {
+        padding: 0 1rem 1rem;
     }
-
 }
