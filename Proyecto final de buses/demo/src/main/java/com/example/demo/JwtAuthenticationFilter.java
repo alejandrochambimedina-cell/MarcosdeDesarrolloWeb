@@ -51,14 +51,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String correo = jwtService.obtenerCorreo(token);
 
                 usuarioRepository.findByCorreo(correo).ifPresent(usuario -> {
-                    UsuarioPrincipal principal =
-                            new UsuarioPrincipal(usuario);
+                    UsuarioPrincipal principal = new UsuarioPrincipal(usuario);
 
-                    UsernamePasswordAuthenticationToken autenticacion =
-                            new UsernamePasswordAuthenticationToken(
-                                    principal,
-                                    null,
-                                    principal.getAuthorities());
+                    UsernamePasswordAuthenticationToken autenticacion = new UsernamePasswordAuthenticationToken(
+                            principal,
+                            null,
+                            principal.getAuthorities());
 
                     autenticacion.setDetails(
                             new WebAuthenticationDetailsSource()

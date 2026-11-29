@@ -25,8 +25,7 @@ public class AuthController {
     // Se conserva temporalmente para adaptar los demás controladores.
     public static final String SESION_USUARIO = "usuario";
 
-    private static final Pattern CORREO_VALIDO =
-            Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
+    private static final Pattern CORREO_VALIDO = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
 
     private final UsuarioService usuarioService;
 
@@ -35,8 +34,7 @@ public class AuthController {
     }
 
     private boolean usuarioAutenticado() {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         return authentication != null
                 && authentication.isAuthenticated()
@@ -95,6 +93,22 @@ public class AuthController {
 
         if (nombres.trim().length() < 2) {
             errores.add("Ingresa tus nombres.");
+        }
+
+        if (nombres.trim().length() > 100) {
+            errores.add("Los nombres no pueden superar los 100 caracteres.");
+        }
+
+        if (apellidos.trim().length() > 100) {
+            errores.add("Los apellidos no pueden superar los 100 caracteres.");
+        }
+
+        if (correo.trim().length() > 150) {
+            errores.add("El correo no puede superar los 150 caracteres.");
+        }
+
+        if (clave.length() > 72) {
+            errores.add("La contraseña no puede superar los 72 caracteres.");
         }
 
         if (apellidos.trim().length() < 2) {

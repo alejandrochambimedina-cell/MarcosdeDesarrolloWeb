@@ -1,4 +1,3 @@
-
 package com.example.demo;
 
 import java.util.Locale;
@@ -27,6 +26,11 @@ public class UsuarioService {
 
     public boolean existeCorreo(String correo) {
         return usuarioRepository.existsByCorreo(normalizar(correo));
+    }
+
+    public Usuario buscarPorCorreo(String correo) {
+        return usuarioRepository.findByCorreo(normalizar(correo))
+                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe."));
     }
 
     public Usuario registrar(

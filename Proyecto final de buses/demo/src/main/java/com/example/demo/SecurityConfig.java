@@ -15,8 +15,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import com.example.demo.JwtAuthenticationFilter;
-import com.example.demo.UsuarioAuthenticationProvider;
 
 @Configuration
 @EnableMethodSecurity
@@ -66,7 +64,8 @@ public class SecurityConfig {
         @Order(2)
         public SecurityFilterChain webSecurityFilterChain(
                         HttpSecurity http,
-                        AuthenticationManager authenticationManager)
+                        AuthenticationManager authenticationManager,
+                        GoogleOAuth2UsuarioService googleOAuth2UsuarioService)
                         throws Exception {
 
                 http
@@ -102,6 +101,11 @@ public class SecurityConfig {
                                                 .defaultSuccessUrl("/servicios", true)
                                                 .failureUrl("/login?error")
                                                 .permitAll())
+                                .oauth2Login(oauth -> oauth
+                                                .loginPage("/login")
+                                                .userInfoEndpoint(userInfo -> userInfo
+                                                                .oidcUserService(googleOAuth2UsuarioService))
+                                                .defaultSuccessUrl("/servicios", true))
                                 .logout(logout -> logout
                                                 .logoutUrl("/logout")
                                                 .logoutSuccessUrl("/inicio")
