@@ -69,7 +69,6 @@ public class SecurityConfig {
                         throws Exception {
 
                 http
-                                .authenticationManager(authenticationManager)
                                 .csrf(csrf -> csrf
                                                 .ignoringRequestMatchers("/h2-console/**"))
                                 .headers(headers -> headers
