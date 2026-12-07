@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('Resumen del catálogo')}">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resumen del catálogo</title>
+    <link rel="stylesheet" href="../../static/css/site.css" />
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <a
+      class="visually-hidden-focusable position-absolute p-2 bg-white"
+      href="#contenido"
+      >Saltar al contenido</a
+    >
+    <header th:replace="~{fragments/layout :: cabecera}">
+      <nav><a href="/cursos">TechLab Web</a></nav>
+    </header>
+
+    <main id="contenido" class="container py-5">
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"
+      >
+        <div>
+          <p class="text-primary fw-semibold mb-2">Semana 12 · APF3</p>
+          <h1 class="display-6 fw-bold mb-0">Resumen del catálogo</h1>
+        </div>
+        <a
+          class="btn btn-outline-secondary"
+          href="lista.html"
+          th:href="@{/cursos}"
+          >Volver al catálogo</a
+        >
+      </div>
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-6">
+          <article class="metric-card h-100">
+            <p class="text-body-secondary mb-1">Total de cursos registrados</p>
+            <p class="display-5 fw-bold mb-0" th:text="${cantidadCursos}">3</p>
+          </article>
+        </div>
+        <div class="col-md-6">
+          <article class="metric-card h-100">
+            <p class="text-body-secondary mb-1">Horas académicas acumuladas</p>
+            <p class="display-5 fw-bold mb-0" th:text="${totalHoras}">48</p>
+          </article>
+        </div>
+      </div>
+
+      <section aria-labelledby="titulo-tabla-categorias">
+        <h2 id="titulo-tabla-categorias" class="h4 fw-bold mb-3">
+          Distribución por categoría
+        </h2>
+
+        <div
+          class="alert alert-info"
+          role="status"
+          th:if="${#lists.isEmpty(resumenCategorias)}"
+        >
+          No existen categorías registradas para resumir.
+        </div>
+
+        <div
+          class="table-responsive bg-white rounded-4 border p-3"
+          th:unless="${#lists.isEmpty(resumenCategorias)}"
+        >
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">
+              Cantidad de cursos agrupados por categoría
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="text-end">Cantidad de cursos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${resumenCategorias}">
+                <td th:text="${item.categoriaNombre}">Back-end</td>
+                <td
+                  class="text-end fw-semibold"
+                  th:text="${item.cantidadCursos}"
+                >
+                  1
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}">
+      <p>TechLab Web · 2026</p>
+    </footer>
+  </body>
+</html>
